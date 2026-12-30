@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import tomllib
 from collections import Counter
 from decimal import Decimal
@@ -11,6 +12,12 @@ from pathlib import Path
 from statistics import NormalDist
 
 ROOT = Path(__file__).resolve().parent
+
+
+def home():
+    """Where the collected runs are kept: outside this repository, so that a new clone loses none."""
+    return Path(os.environ.get("GRAMMATICA_HOME", Path.home() / ".bibliotheca" / "grammatica")).expanduser()
+
 Z_95 = NormalDist().inv_cdf(0.975)
 PRECISION_POINTS = (20, 15, 10, 5, 3)
 GAP_POINTS = (5, 10, 15, 20)
@@ -321,8 +328,8 @@ def main(arguments=None):
     parser.add_argument("command", choices=["prepare", "check", "plan", "precision", "power", "cost", "summary"])
     parser.add_argument("--trials", type=Path, default=ROOT / "trials",
                         help="folder for prepare and check (default: trials/ in this book)")
-    parser.add_argument("--runs", type=Path, default=ROOT / "runs",
-                        help="folder for summary (default: runs/ in this book)")
+    parser.add_argument("--runs", type=Path, default=home() / "runs",
+                        help="folder for summary (default: runs/ in the home folder)")
     args = parser.parse_args(arguments)
     try:
         if args.command == "plan":

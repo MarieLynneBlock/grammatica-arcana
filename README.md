@@ -164,8 +164,9 @@ total input tokens with that entry. It reads no logs and enforces no budget.
    | 2 | do-not | never | must-not |
    | 3 | never | must-not | do-not |
 
-3. Copy every resulting run folder into local `runs/`, one folder per run.
-   Preserve the bytes. Include interrupted runs and mistrials; do not replace
+3. Copy every resulting run folder into `~/.bibliotheca/grammatica/runs/`, one
+   folder per run. That is outside this repository, so that a new clone loses
+   none; set `GRAMMATICA_HOME` to use another folder. Preserve the bytes. Include interrupted runs and mistrials; do not replace
    them with better outcomes. Record any missing verdict separately. Keep
    logs private. Neither `runs/` nor generated `trials/` belongs in git.
 4. Run `uv run --offline --no-project pilot.py summary`.

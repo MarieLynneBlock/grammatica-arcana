@@ -13,7 +13,8 @@ Read [README.md](README.md) first.
   other books' files directly.
 - Use British spelling in prose.
 - Do not invent results or numbers. Mark gaps with `[TODO]`.
-- Keep `runs/` private. Do not open it unless asked. Never count synthetic
+- Collected runs live in `~/.bibliotheca/grammatica/runs`, outside this folder. Keep
+  them private. Do not open them unless asked. Never count synthetic
   fixtures as observations.
 - Change the pilot in `pilot.py`, not in generated trial folders. Do not mix
   runs from different versions of the pilot.

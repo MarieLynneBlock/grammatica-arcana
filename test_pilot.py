@@ -2,6 +2,7 @@
 
 import io
 import json
+import os
 import shutil
 import tempfile
 import unittest
@@ -164,6 +165,12 @@ class PilotTest(unittest.TestCase):
             pilot.main(["prepare", "--trials", str(trials)])
             pilot.main(["check", "--trials", str(trials)])
             self.assertEqual({path.name for path in trials.iterdir()}, pilot.RULES.keys())
+
+    def test_collected_runs_are_kept_outside_the_repository(self):
+        usual = pilot.home()
+        if "GRAMMATICA_HOME" not in os.environ:
+            self.assertEqual(Path.home() / ".bibliotheca" / "grammatica", usual)
+        self.assertFalse(usual.resolve().is_relative_to(pilot.ROOT))
 
     def test_plan_balances_blocks_and_positions(self):
         for group in (*pilot.BLOCKS, *zip(*pilot.BLOCKS, strict=True)):
