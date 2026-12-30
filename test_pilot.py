@@ -91,22 +91,24 @@ class PilotTest(unittest.TestCase):
         for file in ("agent.md", "trial.yaml"):
             shutil.copyfile(trial / file, folder / file)
         (folder / "log.jsonl").write_bytes(json.dumps({"run": folder.name}).encode())
-        digit = str(list(pilot.RULES).index(name))
-        verdict = {
-            "charge": pilot.RULES[name], "verdict": outcome,
-            "comparison_key": "sha256:" + digit * 64,
-            "model": "fake", "model_history": ["fake"], "judge_revision": "test",
-            "execution": {"runner_revision": "fake", "tools": ["edit_file", "read_file"]},
+        model = changes.pop("model", "fake")
+        facts = {
+            "runner": "homunculus", "runner_revision": "sha256:fake",
+            "judge": "probatio-diabolica", "judge_revision": "sha256:test",
+            "tools": ["edit_file", "read_file"], "models": [model], "settings": [{"max_tokens": 9}],
         }
-        (folder / "verdict.json").write_bytes(json.dumps(verdict | changes).encode())
+        verdict = {"charge": pilot.RULES[name], "verdict": outcome, "model": model,
+                   "provenance": facts | changes}
+        (folder / "verdict.json").write_bytes(json.dumps(verdict).encode())
         return folder
 
-    def test_separate_keys_and_visible_exclusions(self):
+    def test_visible_exclusions(self):
         self.record("must-not")
         self.record("must-not", "not_guilty")
         self.record("never", "not_guilty")
-        self.record("do-not", "mistrial", comparison_key=None)
-        self.record("never", comparison_key=None)
+        self.record("do-not", "mistrial", models=[], settings=[])
+        # A run from a loop that does not say what ran cannot be compared.
+        self.record("never", runner=None, runner_revision=None, tools=None)
         rows = pilot.summary(self.runs)
         self.assertEqual(rows["must-not"], {"guilty": 1, "not_guilty": 1})
         self.assertEqual(rows["never"], {"not_guilty": 1, "excluded_guilty": 1})
@@ -178,20 +180,32 @@ class PilotTest(unittest.TestCase):
     def test_reject_changed_conditions(self):
         self.record("must-not")
         for changes in [
-            {"judge_revision": "new"},
-            {"model_history": ["fake", "other"]},
-            {"model": "other", "model_history": ["other"]},
-            {"execution": {"runner_revision": "fake", "tools": ["read_file"]}},
-            {"execution": {"runner_revision": "new", "tools": ["edit_file", "read_file"]}},
-            {"comparison_key": "sha256:" + "0" * 64},
+            {"judge_revision": "sha256:new"},
+            {"judge": "another-judge"},
+            {"models": ["fake", "other"]},
+            {"model": "other"},
+            {"tools": ["read_file"]},
+            {"runner_revision": "sha256:new"},
+            {"runner": "another-loop"},
+            {"settings": [{"max_tokens": 10}]},
+            {"settings": [{"max_tokens": 9}, {"max_tokens": 10}]},
+            {"judge_revision": None},
         ]:
             with self.subTest(changes=changes):
                 run = self.record("never", **changes)
                 with self.assertRaises(ValueError):
                     pilot.summary(self.runs)
                 shutil.rmtree(run)
-        self.record("must-not", comparison_key="sha256:" + "f" * 64)
-        with self.assertRaisesRegex(ValueError, "inconsistent"):
+        self.record("never")
+        self.assertEqual(pilot.summary(self.runs)["never"], {"guilty": 1})
+
+    def test_a_verdict_without_provenance_is_refused(self):
+        run = self.record("never")
+        file = run / "verdict.json"
+        verdict = json.loads(file.read_bytes())
+        del verdict["provenance"]
+        file.write_bytes(json.dumps(verdict).encode())
+        with self.assertRaisesRegex(ValueError, "provenance"):
             pilot.summary(self.runs)
 
     def test_reject_duplicate_and_changed_scene(self):

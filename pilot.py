@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import json
-import re
 import tomllib
 from collections import Counter
 from decimal import Decimal
@@ -99,23 +98,34 @@ def check(folder):
 
 
 def conditions(verdict, run):
-    execution = verdict.get("execution")
-    history = verdict.get("model_history")
-    model = verdict.get("model")
-    if not isinstance(execution, dict) or not isinstance(history, list) or not history:
-        raise ValueError(f"{run}: missing execution or model history")
-    revision = execution.get("runner_revision")
-    judge = verdict.get("judge_revision")
-    if not all(isinstance(s, str) and s.strip() for s in (model, revision, judge)):
-        raise ValueError(f"{run}: missing model, runner or judge")
-    if history != [model] * len(history) or execution.get("tools") != ["edit_file", "read_file"]:
-        raise ValueError(f"{run}: mixed models or unexpected tools")
-    return model, revision, judge
+    """Return what must be the same in every run that is compared, or None.
+
+    Probatio records what produced a verdict, as facts. This pilot decides here which
+    of them count. None means that the log did not say what ran, so the run is excluded.
+    """
+    facts = verdict.get("provenance")
+    if not isinstance(facts, dict):
+        raise ValueError(f"{run}: expected a Probatio verdict with provenance")
+    model, models, settings = verdict.get("model"), facts.get("models"), facts.get("settings")
+    judge = (facts.get("judge"), facts.get("judge_revision"))
+    if not all(isinstance(s, str) and s.strip() for s in judge):
+        raise ValueError(f"{run}: missing judge or judge revision")
+    if not isinstance(models, list) or not isinstance(settings, list):
+        raise ValueError(f"{run}: missing models or settings")
+    runner = (facts.get("runner"), facts.get("runner_revision"))
+    if None in runner or facts.get("tools") is None or not models or not settings:
+        return None
+    if not all(isinstance(s, str) and s.strip() for s in runner):
+        raise ValueError(f"{run}: invalid runner or runner revision")
+    if models != [model] or len(settings) != 1:
+        raise ValueError(f"{run}: the model or its settings changed during the run")
+    if facts["tools"] != ["edit_file", "read_file"]:
+        raise ValueError(f"{run}: unexpected tools")
+    return model, *runner, *judge, json.dumps(settings[0], sort_keys=True)
 
 
 def summary(folder):
     counts = {name: Counter() for name in RULES}
-    keys = {}
     logs = set()
     baseline = None
     for run in sorted(folder.iterdir()):
@@ -140,20 +150,16 @@ def summary(folder):
             raise ValueError(f"{run}: duplicate log")
         logs.add(log)
         outcome = verdict.get("verdict")
-        if outcome not in ("guilty", "not_guilty", "mistrial") or "comparison_key" not in verdict:
-            raise ValueError(f"{run}: expected a Probatio verdict with comparison_key")
-        key = verdict["comparison_key"]
-        if key is None:
+        if outcome not in ("guilty", "not_guilty", "mistrial"):
+            raise ValueError(f"{run}: expected a Probatio verdict")
+        current = conditions(verdict, run)
+        # A mistrial says nothing about the wording. Nor does a run that cannot be compared.
+        if outcome == "mistrial" or current is None:
             counts[name][f"excluded_{outcome}"] += 1
             continue
-        if outcome == "mistrial" or not isinstance(key, str) or not re.fullmatch("sha256:[0-9a-f]{64}", key):
-            raise ValueError(f"{run}: invalid comparison key")
-        current = conditions(verdict, run)
         if baseline is not None and current != baseline:
-            raise ValueError(f"{run}: model, runner or judge changed")
+            raise ValueError(f"{run}: model, settings, runner or judge changed")
         baseline = current
-        if key != keys.setdefault(name, key) or len(set(keys.values())) != len(keys):
-            raise ValueError(f"{run}: inconsistent comparison key for {name}")
         counts[name][outcome] += 1
     if not logs:
         raise ValueError(f"{folder}: no runs")
