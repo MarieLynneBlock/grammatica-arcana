@@ -4,9 +4,10 @@ Read [README.md](README.md) first.
 
 ## Always
 
-- This book has its own git repository and GitHub remote, which is private. Commit
-  and push from this folder only, and never add it to the parent `bibliotheca`
-  repository. Do not commit or push unless asked.
+- This book has its own git repository and GitHub remote, which is public, so that it
+  can be read from other accounts. Nothing private goes into it. Commit and push from
+  this folder only, and never add it to the parent `bibliotheca` repository. Do not
+  commit or push unless asked.
 - Ask the user before any run that calls a real model and costs money.
 - Never print, log or commit an API key.
 - Keep what belongs to `grammatica-arcana` inside this folder; do not depend on
