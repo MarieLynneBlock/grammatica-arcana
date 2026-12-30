@@ -32,6 +32,10 @@ uv run --offline --no-project pilot.py prepare
 This creates three self-contained trial folders under `trials/` and checks
 their contents. Each contains `agent.md`, `trial.yaml` (JSON syntax, valid
 YAML) and `workspace/`. Preparation refuses to overwrite an existing folder.
+`--trials <folder>` prepares or checks them somewhere else, and `--runs <folder>` lets
+`summary` read runs from somewhere else. A check from outside this book can then try
+both without writing here.
+
 To check the prepared files again and run the synthetic tests:
 
 ```sh

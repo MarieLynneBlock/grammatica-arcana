@@ -310,10 +310,14 @@ def print_summary(counts):
     print("Counts only: check run order against the collection record.")
 
 
-def main():
+def main(arguments=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["prepare", "check", "plan", "precision", "power", "cost", "summary"])
-    args = parser.parse_args()
+    parser.add_argument("--trials", type=Path, default=ROOT / "trials",
+                        help="folder for prepare and check (default: trials/ in this book)")
+    parser.add_argument("--runs", type=Path, default=ROOT / "runs",
+                        help="folder for summary (default: runs/ in this book)")
+    args = parser.parse_args(arguments)
     try:
         if args.command == "plan":
             print_plan()
@@ -325,11 +329,11 @@ def main():
             with (ROOT / "costs.toml").open("rb") as file:
                 print_costs(tomllib.load(file, parse_float=Decimal))
         elif args.command == "summary":
-            print_summary(summary(ROOT / "runs"))
+            print_summary(summary(args.runs))
         else:
             if args.command == "prepare":
-                prepare(ROOT / "trials")
-            check(ROOT / "trials")
+                prepare(args.trials)
+            check(args.trials)
             print("Checked all three QA trials.")
     except (OSError, ValueError) as error:
         parser.error(str(error))

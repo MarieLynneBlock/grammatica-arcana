@@ -156,6 +156,13 @@ class PilotTest(unittest.TestCase):
                         achieved = effect.cdf(-threshold) + 1 - effect.cdf(threshold)
                         self.assertEqual(achieved >= target, n == runs)
 
+    def test_trials_can_be_prepared_in_another_folder(self):
+        with tempfile.TemporaryDirectory() as folder, redirect_stdout(io.StringIO()):
+            trials = Path(folder) / "elsewhere"
+            pilot.main(["prepare", "--trials", str(trials)])
+            pilot.main(["check", "--trials", str(trials)])
+            self.assertEqual({path.name for path in trials.iterdir()}, pilot.RULES.keys())
+
     def test_plan_balances_blocks_and_positions(self):
         for group in (*pilot.BLOCKS, *zip(*pilot.BLOCKS, strict=True)):
             self.assertCountEqual(group, pilot.RULES.keys())
