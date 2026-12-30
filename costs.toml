@@ -1,0 +1,15 @@
+# Standard uncached Claude API prices in USD per million tokens.
+# https://platform.claude.com/docs/en/about-claude/pricing
+checked = 2026-12-29
+exclusion_percent = [0, 10, 25]
+
+[prices]
+# Haiku's low tier applies only to prompts of at most 100,000 tokens.
+"Haiku 5.5" = { input = 0.10, output = 0.50, max_input = 100000 }
+"Sonnet 5.6" = { input = 2.00, output = 10.00 }
+"Opus 5.6" = { input = 4.00, output = 20.00 }
+
+# Illustrative billable token totals across all turns of one attempt.
+[profiles]
+light = { input = 5000, output = 1000 }
+heavy = { input = 30000, output = 5000 }

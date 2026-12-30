@@ -1,0 +1,21 @@
+# Grammatica Arcana
+
+Read [README.md](README.md) first.
+
+## Always
+
+- This book will get its own git repository and GitHub remote when its first
+  version works. Until then, do not run `git init`, commit or push unless asked,
+  and never add this folder to the parent `bibliotheca` repository.
+- Ask the user before any run that calls a real model and costs money.
+- Never print, log or commit an API key.
+- Keep what belongs to `grammatica-arcana` inside this folder; do not depend on
+  other books' files directly.
+- Use British spelling in prose.
+- Do not invent results or numbers. Mark gaps with `[TODO]`.
+- Keep `runs/` private. Do not open it unless asked. Never count synthetic
+  fixtures as observations.
+- Change the pilot in `pilot.py`, not in generated trial folders. Do not mix
+  runs from different versions of the pilot.
+- Check: `uv run --offline --no-project -m unittest`. For prepared trials,
+  also run `uv run --offline --no-project pilot.py check`.
