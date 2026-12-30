@@ -1,4 +1,4 @@
-# Grammatica Arcana
+# ![Grammatica Arcana. Mind your musts.](.github/assets/banner.svg)
 
 *Grammatica arcana*, "the secret grammar": research into whether a "must not"
 holds, and whether the wording or language matters.
