@@ -21,3 +21,22 @@ Read [README.md](README.md) first.
   runs from different versions of the pilot.
 - Check: `uv run --offline --no-project -m unittest`. For prepared trials,
   also run `uv run --offline --no-project pilot.py check`.
+
+## Before you
+
+Read the file for the task first. Not every tool loads these by itself.
+
+| Before you | Read |
+|---|---|
+| Commit | [commits.instructions.md](.github/instructions/commits.instructions.md) |
+| Create a branch | [branches.instructions.md](.github/instructions/branches.instructions.md) |
+| Open or edit a pull request | [pull-requests.instructions.md](.github/instructions/pull-requests.instructions.md) |
+
+The paths start at this book's root, the folder that holds `pilot.py`.
+
+## About these files
+
+Edit this file first. `.claude/CLAUDE.md` is a symlink to it, for Claude Code.
+`.github/copilot-instructions.md` points here and repeats the critical rules, for
+Copilot tools that do not read `AGENTS.md`. Rules for one topic go in
+`.github/instructions/`, with a row in the table above.
